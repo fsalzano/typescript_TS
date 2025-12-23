@@ -1,0 +1,44 @@
+import React from 'react';
+import { render, screen, fireEvent } from '../../../test-utils/testing-library';
+import GridViewSlider, { GridViewSliderProps } from '../GridViewSlider';
+
+describe('components/grid-view/GridViewSlider', () => {
+    const renderComponent = (props: Partial<GridViewSliderProps> = {}) => {
+        const defaultProps = {
+            columnCount: 4,
+            gridMaxColumns: 7,
+            gridMinColumns: 2,
+            maxColumnCount: 4,
+            onChange: jest.fn(),
+        };
+        return render(<GridViewSlider {...defaultProps} {...props} />);
+    };
+
+    test('should render slider when gridMinColumns is less than maxColumnCount', () => {
+        renderComponent();
+        const slider = screen.getByRole('slider');
+        expect(slider).toBeInTheDocument();
+        expect(slider).toHaveAttribute('aria-orientation', 'horizontal');
+    });
+
+    test('should not render slider when gridMinColumns equals maxColumnCount', () => {
+        renderComponent({
+            gridMinColumns: 4,
+            maxColumnCount: 4,
+        });
+        expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    });
+
+    test('should call onChange when clicking increase/decrease buttons', () => {
+        const onChange = jest.fn();
+        renderComponent({ onChange });
+        const increaseButton = screen.getByRole('button', { name: 'Increase column size' });
+        const decreaseButton = screen.getByRole('button', { name: 'Decrease column size' });
+        expect(increaseButton).toBeInTheDocument();
+        expect(decreaseButton).toBeInTheDocument();
+        fireEvent.click(increaseButton);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        fireEvent.click(decreaseButton);
+        expect(onChange).toHaveBeenCalledTimes(2);
+    });
+});
